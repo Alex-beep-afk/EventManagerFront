@@ -1,0 +1,87 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc"],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+  },
+  "overrides": [
+    {
+      "files": ["src/shared/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["**/features/**", "**/app/**"], "message": "shared/ ne dépend ni des features ni de app/." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/features/auth/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/evenements/**", "**/commandes/**", "**/statistiques/**", "**/app/**"],
+                "message": "Une feature n'importe ni une autre feature ni app/ : composer dans app/routes."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/features/evenements/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/auth/**", "**/commandes/**", "**/statistiques/**", "**/app/**"],
+                "message": "Une feature n'importe ni une autre feature ni app/ : composer dans app/routes."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/features/commandes/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/auth/**", "**/evenements/**", "**/statistiques/**", "**/app/**"],
+                "message": "Une feature n'importe ni une autre feature ni app/ : composer dans app/routes."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/features/statistiques/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/auth/**", "**/evenements/**", "**/commandes/**", "**/app/**"],
+                "message": "Une feature n'importe ni une autre feature ni app/ : composer dans app/routes."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
