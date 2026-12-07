@@ -16,6 +16,7 @@ export const evenementKeys = {
   lists: () => [...evenementKeys.all, 'list'] as const,
   list: (filtres: EvenementFiltres, page: number) => [...evenementKeys.lists(), filtres, page] as const,
   termines: (filtres: EvenementFiltres) => [...evenementKeys.all, 'termines', filtres] as const,
+  tous: () => [...evenementKeys.all, 'tous'] as const,
   detail: (id: number) => [...evenementKeys.all, 'detail', id] as const,
 }
 
@@ -39,6 +40,14 @@ export function useEvenementsTermines(filtres: EvenementFiltres) {
     queryKey: evenementKeys.termines(criteres),
     queryFn: ({ signal }) => (exclus ? [] : fetchTousEvenements({ ...criteres, statut: 'termine' }, signal)),
     placeholderData: keepPreviousData,
+  })
+}
+
+/** Tous les événements, du plus récent au plus ancien (listes de choix, ex. événement d'une commande). */
+export function useTousEvenements() {
+  return useQuery({
+    queryKey: evenementKeys.tous(),
+    queryFn: ({ signal }) => fetchTousEvenements({}, signal),
   })
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CommandeInputSchema, compterParEvenement, toCommandePayload } from './schemas.ts'
+import { CommandeInputSchema, compterParEvenement, erreursDatesStand, toCommandePayload } from './schemas.ts'
 
 const saisieStand = {
   canal: 'evenement',
@@ -51,5 +51,19 @@ describe('compterParEvenement', () => {
     ])
 
     expect(Object.fromEntries(compteurs)).toEqual({ '/api/evenements/1': 2, '/api/evenements/2': 1 })
+  })
+})
+
+describe('erreursDatesStand', () => {
+  const stand = { canal: 'evenement', dateEnvoi: null, deadline: null } as const
+
+  it('refuse un envoi ou une deadline avant le début de l’événement', () => {
+    const erreurs = erreursDatesStand({ ...stand, dateEnvoi: '2026-06-10', deadline: '2026-06-12' }, '2026-06-13')
+    expect(Object.keys(erreurs)).toEqual(['dateEnvoi', 'deadline'])
+  })
+
+  it('accepte des dates le jour même ou après, et ignore les commandes en ligne', () => {
+    expect(erreursDatesStand({ ...stand, dateEnvoi: '2026-06-13', deadline: '2026-06-20' }, '2026-06-13')).toEqual({})
+    expect(erreursDatesStand({ canal: 'site', dateEnvoi: '2020-01-01', deadline: null }, '2026-06-13')).toEqual({})
   })
 })

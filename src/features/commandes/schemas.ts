@@ -25,6 +25,21 @@ export const LIBELLES_CANAL_COMMANDE: Record<CanalCommande, string> = {
   autre: 'Autre',
 }
 
+const ICONES_CANAL: Record<CanalCommande, string> = {
+  evenement: '🎪',
+  site: '🌐',
+  instagram: '📸',
+  facebook: '👥',
+  tiktok: '🎵',
+  whatsapp: '💬',
+  autre: '✉️',
+}
+
+/** Libellé de canal précédé de son icône (listes, étiquettes). */
+export function libelleCanal(canal: CanalCommande): string {
+  return `${ICONES_CANAL[canal]} ${LIBELLES_CANAL_COMMANDE[canal]}`
+}
+
 export const STATUTS_COMMANDE = ['passee', 'faite', 'envoyee', 'recue'] as const
 export const StatutCommandeSchema = z.enum(STATUTS_COMMANDE)
 export type StatutCommande = z.infer<typeof StatutCommandeSchema>
@@ -138,4 +153,38 @@ export function compterParEvenement(commandes: Pick<Commande, 'evenement'>[]): M
     }
   }
   return compteurs
+}
+
+/**
+ * Événement proposé dans le formulaire et les filtres. Fourni par la page (cette feature ne dépend pas
+ * de la feature événements) : seules les informations utiles ici.
+ */
+export interface EvenementOption {
+  iri: string
+  titre: string
+  /** `YYYY-MM-DD` : date de commande des commandes prises sur ce stand. */
+  dateDebut: string
+  /** Texte affiché dans les listes déroulantes. */
+  libelle: string
+}
+
+/**
+ * Commande de stand : sa date de commande est la date de début de l'événement, inconnue du schéma de saisie.
+ * La date d'envoi et la deadline ne peuvent pas la précéder (même règle que l'API).
+ */
+export function erreursDatesStand(
+  commande: Pick<CommandeInput, 'canal' | 'dateEnvoi' | 'deadline'>,
+  dateDebutEvenement: string | undefined,
+): Record<string, string[]> {
+  const erreurs: Record<string, string[]> = {}
+  if (commande.canal !== 'evenement' || dateDebutEvenement === undefined) {
+    return erreurs
+  }
+  if (commande.dateEnvoi !== null && commande.dateEnvoi < dateDebutEvenement) {
+    erreurs.dateEnvoi = ['La date d’envoi ne peut pas précéder la date de commande (début de l’événement).']
+  }
+  if (commande.deadline !== null && commande.deadline < dateDebutEvenement) {
+    erreurs.deadline = ['La deadline ne peut pas précéder la date de commande (début de l’événement).']
+  }
+  return erreurs
 }

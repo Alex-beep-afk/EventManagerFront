@@ -1,45 +1,29 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  createCommande,
-  deleteCommande,
-  fetchCommande,
-  fetchCommandes,
-  fetchToutesCommandes,
-  updateCommande,
-  type CommandeFiltres,
-} from './api.ts'
+import { createCommande, deleteCommande, fetchToutesCommandes, updateCommande, type CriteresCommandes } from './api.ts'
 import { compterParEvenement, type CommandeInput } from './schemas.ts'
 
 /** Clés de cache centralisées : toute invalidation passe par elles. */
 export const commandeKeys = {
   all: ['commandes'] as const,
-  lists: () => [...commandeKeys.all, 'list'] as const,
-  list: (filtres: CommandeFiltres) => [...commandeKeys.lists(), filtres] as const,
-  toutes: () => [...commandeKeys.all, 'toutes'] as const,
-  detail: (id: number) => [...commandeKeys.all, 'detail', id] as const,
+  toutes: (criteres: CriteresCommandes) => [...commandeKeys.all, 'toutes', criteres] as const,
+}
+
+/** Toutes les commandes correspondant aux critères (la page filtre ensuite le statut). */
+export function useToutesCommandes(criteres: CriteresCommandes) {
+  return useQuery({
+    queryKey: commandeKeys.toutes(criteres),
+    queryFn: ({ signal }) => fetchToutesCommandes(criteres, signal),
+    // Garde la liste affichée pendant le rechargement (pas de clignotement en tapant un filtre).
+    placeholderData: keepPreviousData,
+  })
 }
 
 /** Nombre de commandes par IRI d'événement (`undefined` tant que non chargé ou en erreur). */
 export function useNombreCommandesParEvenement() {
   return useQuery({
-    queryKey: commandeKeys.toutes(),
-    queryFn: ({ signal }) => fetchToutesCommandes(signal),
+    queryKey: commandeKeys.toutes({}),
+    queryFn: ({ signal }) => fetchToutesCommandes({}, signal),
     select: compterParEvenement,
-  })
-}
-
-export function useCommandes(filtres: CommandeFiltres = {}) {
-  return useQuery({
-    queryKey: commandeKeys.list(filtres),
-    queryFn: ({ signal }) => fetchCommandes(filtres, signal),
-    placeholderData: keepPreviousData,
-  })
-}
-
-export function useCommande(id: number) {
-  return useQuery({
-    queryKey: commandeKeys.detail(id),
-    queryFn: ({ signal }) => fetchCommande(id, signal),
   })
 }
 

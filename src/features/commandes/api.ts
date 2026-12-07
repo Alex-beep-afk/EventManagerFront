@@ -1,60 +1,48 @@
 import { apiFetch, apiRequest, toSearchParams } from '../../shared/lib/apiClient.ts'
-import type { Collection } from '../../shared/types/api.ts'
+import { evenementIri, type CommandeFiltres } from './filtres.ts'
 import {
   CommandeCollectionSchema,
   CommandeSchema,
-  type CanalCommande,
   type Commande,
   type CommandeInput,
-  type StatutCommande,
   toCommandePayload,
 } from './schemas.ts'
 
-/** Filtres exposés par l'API (`QueryParameter` côté back). */
-export interface CommandeFiltres {
-  page?: number
-  clientNom?: string
-  statut?: StatutCommande
-  canal?: CanalCommande
-  /** IRI de l'événement, ex. `/api/evenements/1`. */
-  evenement?: string
-}
-
 const RESOURCE = '/api/commandes'
 
-export function fetchCommandes(filtres: CommandeFiltres, signal?: AbortSignal): Promise<Collection<Commande>> {
-  const query = toSearchParams({
-    page: filtres.page,
-    clientNom: filtres.clientNom,
-    statut: filtres.statut,
-    canal: filtres.canal,
-    evenement: filtres.evenement,
-  })
-  return apiRequest(`${RESOURCE}${query}`, CommandeCollectionSchema, { signal })
-}
-
+/** Maximum autorisé par l'API, utilisé pour tout récupérer en un minimum d'appels. */
 const MAX_PAR_PAGE = 100
+/** Garde-fou contre une boucle infinie si l'API renvoyait un total incohérent. */
 const MAX_PAGES = 50
 
-/** Toutes les commandes (toutes pages), pour les comptages. */
-export async function fetchToutesCommandes(signal?: AbortSignal): Promise<Commande[]> {
+/** Critères envoyés à l'API (le statut est filtré côté navigateur). */
+export type CriteresCommandes = Omit<CommandeFiltres, 'statut'>
+
+function query(criteres: CriteresCommandes, page: number): string {
+  const [champ, sens] = criteres.ordre?.split(':') ?? []
+  return toSearchParams({
+    clientNom: criteres.clientNom,
+    canal: criteres.canal,
+    evenement: criteres.evenementId === undefined ? undefined : evenementIri(criteres.evenementId),
+    ...(champ !== undefined ? { [`order[${champ}]`]: sens } : {}),
+    page,
+    itemsPerPage: MAX_PAR_PAGE,
+  })
+}
+
+/** Toutes les commandes correspondant aux critères (toutes pages). Sans tri : celui de l'API (deadline). */
+export async function fetchToutesCommandes(criteres: CriteresCommandes, signal?: AbortSignal): Promise<Commande[]> {
   const toutes: Commande[] = []
   for (let page = 1; page <= MAX_PAGES; page++) {
-    const { member, totalItems } = await apiRequest(
-      `${RESOURCE}${toSearchParams({ page, itemsPerPage: MAX_PAR_PAGE })}`,
-      CommandeCollectionSchema,
-      { signal },
-    )
+    const { member, totalItems } = await apiRequest(`${RESOURCE}${query(criteres, page)}`, CommandeCollectionSchema, {
+      signal,
+    })
     toutes.push(...member)
     if (member.length === 0 || toutes.length >= totalItems) {
       break
     }
   }
   return toutes
-}
-
-export function fetchCommande(id: number, signal?: AbortSignal): Promise<Commande> {
-  return apiRequest(`${RESOURCE}/${id}`, CommandeSchema, { signal })
 }
 
 export function createCommande(input: CommandeInput): Promise<Commande> {
