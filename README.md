@@ -1,32 +1,59 @@
-# React + TypeScript + Vite
+# AfroDreamz Event Manager — Front
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Application React privée pour suivre les événements où AfroDreamz expose (coûts, ventes, marge, comparaison par année)
+et les commandes clients. Elle consomme l'API Symfony du dépôt `EventManagerBack`.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+React 19 (React Compiler) · TypeScript · Vite · Tailwind CSS 4 · TanStack Query · React Router · Zod ·
+Vitest, Testing Library et MSW · oxlint · Prettier
 
-## React Compiler
+## Démarrage
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Prérequis : Node.js, et le back lancé avec sa base PostgreSQL (`symfony serve`).
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+L'application est servie sur `http://localhost:5173`.
+
+`VITE_API_URL` est l'origine du back, **sans** `/api` (par défaut `https://127.0.0.1:8000`). Les variables `VITE_*` sont
+publiques dans le bundle : ne jamais y mettre de secret.
+
+Si le navigateur refuse le certificat HTTPS local, lancer une fois `symfony server:ca:install`.
+
+Il n'y a pas d'inscription : les comptes se créent depuis le dossier du back.
+
+```bash
+php bin/console app:user:create <email>
+```
+
+## Scripts
+
+| Commande               | Rôle                                          |
+| ---------------------- | --------------------------------------------- |
+| `npm run dev`          | Serveur de développement                      |
+| `npm run build`        | Vérification des types et build de production |
+| `npm run preview`      | Aperçu du build                               |
+| `npm test`             | Tests en mode watch                           |
+| `npm run test:run`     | Tests, une seule exécution                    |
+| `npm run lint`         | Lint (oxlint)                                 |
+| `npm run format`       | Formatage (Prettier)                          |
+| `npm run format:check` | Vérification du formatage                     |
+
+## Structure
+
+```
+src/
+  app/        Assemblage : providers, routes, pages
+  features/   Métier : auth, evenements, commandes
+  shared/     Composants, hooks et utilitaires sans connaissance métier
+  styles/     Tailwind et tokens de design
+  test/       Configuration des tests, serveur MSW, fixtures
+```
+
+Les imports vont dans un seul sens, `shared` → `features` → `app`, et une feature n'en importe jamais une autre :
+`npm run lint` le vérifie.
