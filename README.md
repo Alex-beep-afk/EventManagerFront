@@ -44,6 +44,11 @@ php bin/console app:user:create <email>
 | `npm run format`       | Formatage (Prettier)                          |
 | `npm run format:check` | Vérification du formatage                     |
 
+## Mise en production
+
+`npm run build` lit l'adresse de l'API dans `.env.production` et génère `dist/`, à copier en entier (y compris le fichier
+caché `.htaccess`) à la racine web du domaine. L'origine du front doit correspondre à `CORS_ALLOW_ORIGIN` côté back.
+
 ## Structure
 
 ```

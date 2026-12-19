@@ -1,0 +1,35 @@
+# Production Apache / LiteSpeed (o2switch). Copié tel quel dans dist/ par le build.
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # HTTPS obligatoire (l'API n'autorise que l'origine https) ; .well-known reste libre pour le certificat.
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteCond %{REQUEST_URI} !^/\.well-known/
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+    # Adresses gérées par React Router (/commandes, /evenements/3) : index.html, même après un rechargement.
+    # Un fichier absent de assets/ doit rester une vraie 404.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_URI} !^/(assets|\.well-known)/
+    RewriteRule ^ /index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    # Application privée : hors des moteurs de recherche.
+    Header always set X-Robots-Tag "noindex, nofollow"
+
+    # index.html toujours revérifié, pour qu'une nouvelle version soit prise en compte immédiatement.
+    <FilesMatch "\.html$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+    # Noms de fichiers uniques à chaque version (empreinte) : cache long sans risque.
+    <FilesMatch "-[A-Za-z0-9_-]{8}\.(js|css|woff2)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>
