@@ -6,6 +6,7 @@ import { Field, SelectField, TextareaField } from '../../../shared/components/Fi
 import { ApiError, getErrorMessage, type FieldErrors } from '../../../shared/lib/apiErrors.ts'
 import { formatCentimes } from '../../../shared/lib/format.ts'
 import { toast } from '../../../shared/lib/toast.ts'
+import { gererToucheEntree } from '../../../shared/lib/toucheEntree.ts'
 import { useCreateEvenement, useUpdateEvenement } from '../queries.ts'
 import { calculerApercu, type SaisieMontants } from '../rentabilite.ts'
 import {
@@ -170,7 +171,7 @@ export function EvenementFormDialog({ evenement, onClose, onSaved }: EvenementFo
         </>
       }
     >
-      <form id={formId} noValidate onSubmit={handleSubmit} onInput={handleInput}>
+      <form id={formId} noValidate onSubmit={handleSubmit} onInput={handleInput} onKeyDown={gererToucheEntree}>
         {erreurGlobale !== null && (
           <p role="alert" className="mb-4 rounded-lg bg-danger-soft px-3 py-2.5 text-danger">
             {erreurGlobale}

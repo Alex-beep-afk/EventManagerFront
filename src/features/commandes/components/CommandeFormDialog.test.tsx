@@ -131,4 +131,16 @@ describe('CommandeFormDialog', () => {
     expect(screen.getByText('Date d’envoi requise.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Supprimer' })).toBeInTheDocument()
   })
+
+  it('Entrée passe au champ suivant sans enregistrer, Ctrl+Entrée enregistre', async () => {
+    const { user } = rendre()
+
+    await user.type(screen.getByLabelText('Article *'), 'Texte{Enter}')
+    expect(screen.getByLabelText('Montant (€)')).toHaveFocus()
+    expect(screen.queryByText('Champ obligatoire.')).not.toBeInTheDocument()
+
+    // Formulaire incomplet : la validation se déclenche.
+    await user.keyboard('{Control>}{Enter}{/Control}')
+    expect(screen.getAllByText('Champ obligatoire.').length).toBeGreaterThan(0)
+  })
 })

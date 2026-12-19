@@ -137,4 +137,16 @@ describe('EvenementFormDialog', () => {
     expect(screen.getByRole('checkbox', { name: 'Événement sur une seule journée' })).toBeChecked()
     expect(screen.getByLabelText('Date *')).toHaveValue('2026-12-20')
   })
+
+  it('Entrée passe au champ suivant sans enregistrer, Ctrl+Entrée enregistre', async () => {
+    const { user } = renderWithProviders(<EvenementFormDialog evenement={null} onClose={vi.fn()} />)
+
+    await user.type(screen.getByLabelText('Lieu *'), 'Texte{Enter}')
+    expect(screen.getByLabelText('Ville *')).toHaveFocus()
+    expect(screen.queryByText('Champ obligatoire.')).not.toBeInTheDocument()
+
+    // Formulaire incomplet : la validation se déclenche.
+    await user.keyboard('{Control>}{Enter}{/Control}')
+    expect(screen.getAllByText('Champ obligatoire.').length).toBeGreaterThan(0)
+  })
 })

@@ -7,6 +7,7 @@ import { ApiError, getErrorMessage, type FieldErrors } from '../../../shared/lib
 import { dateDuJour } from '../../../shared/lib/dates.ts'
 import { formatDate } from '../../../shared/lib/format.ts'
 import { toast } from '../../../shared/lib/toast.ts'
+import { gererToucheEntree } from '../../../shared/lib/toucheEntree.ts'
 import { useCreateCommande, useUpdateCommande } from '../queries.ts'
 import {
   CANAUX_COMMANDE,
@@ -185,7 +186,7 @@ export function CommandeFormDialog({
         </>
       }
     >
-      <form id={formId} noValidate onSubmit={handleSubmit} onInput={handleInput}>
+      <form id={formId} noValidate onSubmit={handleSubmit} onInput={handleInput} onKeyDown={gererToucheEntree}>
         {erreurGlobale !== null && (
           <p role="alert" className="mb-4 rounded-lg bg-danger-soft px-3 py-2.5 text-danger">
             {erreurGlobale}
