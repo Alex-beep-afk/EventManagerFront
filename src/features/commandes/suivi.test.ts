@@ -53,12 +53,15 @@ describe('compterParStatut et resumerCommandes', () => {
     expect(compterParStatut([...commandes])).toEqual({ passee: 1, faite: 1, envoyee: 1, recue: 0 })
   })
 
-  it('résume : retards (hors expédiées) et ventes en ligne (hors stand)', () => {
-    expect(resumerCommandes([...commandes], AUJOURDHUI)).toEqual({
-      nombre: 3,
+  it('résume : retards (hors expédiées), ventes en ligne et sur stand', () => {
+    const sansMontant = { ...commandes[0], montant: null, deadline: null }
+    expect(resumerCommandes([...commandes, sansMontant], AUJOURDHUI)).toEqual({
+      nombre: 4,
       enRetard: 1,
       nombreEnLigne: 2,
+      nombreSurStand: 2,
       ventesEnLigne: 4590,
+      ventesSurStand: 2000,
     })
   })
 })

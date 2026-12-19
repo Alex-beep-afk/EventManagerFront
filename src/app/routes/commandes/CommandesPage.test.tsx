@@ -10,7 +10,7 @@ import { CommandesPage } from './CommandesPage.tsx'
 
 const commandes = [
   uneCommandeApi({ id: 1, clientNom: 'Awa', statut: 'passee', deadline: '2026-06-10' }),
-  uneCommandeApi({ id: 2, clientNom: 'Binta', statut: 'faite' }),
+  uneCommandeApi({ id: 2, clientNom: 'Binta', statut: 'faite', montant: '20.00' }),
   uneCommandeApi({
     id: 3,
     clientNom: 'Chloé',
@@ -47,7 +47,7 @@ describe('CommandesPage', () => {
 
     expect(await screen.findByRole('button', { name: 'Awa' })).toBeInTheDocument()
     expect(sansInsecables(screen.getByText(/3 commandes/).textContent)).toBe(
-      '3 commandes · 1 en retard · 45,90 € de ventes en ligne',
+      '3 commandes · 1 en retard · 45,90 € de ventes en ligne · 20,00 € sur stand · 65,90 € au total',
     )
     expect(screen.getByRole('radio', { name: /Toutes/ }).closest('label')).toHaveTextContent('3')
     expect(screen.getByRole('radio', { name: /Faite/ }).closest('label')).toHaveTextContent('1')

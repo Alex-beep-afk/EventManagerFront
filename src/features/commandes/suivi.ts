@@ -61,8 +61,15 @@ export interface ResumeCommandes {
   nombre: number
   enRetard: number
   nombreEnLigne: number
-  /** En centimes. Les commandes d'un stand sont exclues : déjà comptées dans le CA de l'événement. */
+  nombreSurStand: number
+  /** Ventes en centimes ; une commande sans montant (facultatif sur un stand) compte pour 0. */
   ventesEnLigne: number
+  /** Déjà comptées dans le CA des événements : ne pas les y ajouter. */
+  ventesSurStand: number
+}
+
+function sommeCentimes(commandes: Pick<Commande, 'montant'>[]): number {
+  return commandes.reduce((total, c) => total + (c.montant === null ? 0 : montantEnCentimes(c.montant)), 0)
 }
 
 export function resumerCommandes(
@@ -70,10 +77,13 @@ export function resumerCommandes(
   aujourdhui: string,
 ): ResumeCommandes {
   const enLigne = commandes.filter((c) => c.canal !== 'evenement')
+  const surStand = commandes.filter((c) => c.canal === 'evenement')
   return {
     nombre: commandes.length,
     enRetard: commandes.filter((c) => infoDeadline(c, aujourdhui)?.type === 'retard').length,
     nombreEnLigne: enLigne.length,
-    ventesEnLigne: enLigne.reduce((total, c) => total + (c.montant === null ? 0 : montantEnCentimes(c.montant)), 0),
+    nombreSurStand: surStand.length,
+    ventesEnLigne: sommeCentimes(enLigne),
+    ventesSurStand: sommeCentimes(surStand),
   }
 }

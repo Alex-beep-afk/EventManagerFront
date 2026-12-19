@@ -47,11 +47,17 @@ function valeursNouvelleCommande(filtres: CommandeFiltres): ValeursInitiales {
 }
 
 function resume(commandes: Commande[], aujourdhui: string): string {
-  const { nombre, enRetard, nombreEnLigne, ventesEnLigne } = resumerCommandes(commandes, aujourdhui)
+  const { nombre, enRetard, nombreEnLigne, nombreSurStand, ventesEnLigne, ventesSurStand } = resumerCommandes(
+    commandes,
+    aujourdhui,
+  )
   return [
     pluriel(nombre, 'commande', 'commandes'),
     enRetard > 0 ? `${enRetard} en retard` : null,
     nombreEnLigne > 0 ? `${formatCentimes(ventesEnLigne)} de ventes en ligne` : null,
+    nombreSurStand > 0 ? `${formatCentimes(ventesSurStand)} sur stand` : null,
+    // Avec une seule provenance, le total répéterait le montant précédent.
+    nombreEnLigne > 0 && nombreSurStand > 0 ? `${formatCentimes(ventesEnLigne + ventesSurStand)} au total` : null,
   ]
     .filter(Boolean)
     .join(' · ')
