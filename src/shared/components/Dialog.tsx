@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
 import { IconButton } from './IconButton.tsx'
 
 const VARIANTS = {
@@ -32,9 +32,10 @@ function openAsModal(dialog: HTMLDialogElement | null) {
   return () => dialog.close()
 }
 
-/** Fenêtre modale native (`<dialog>`) : focus piégé, Échap et clic sur le fond ferment via `onClose`. */
+/** Fenêtre modale native (`<dialog>`) : focus piégé, Échap et clic complet sur le fond ferment via `onClose`. */
 export function Dialog({ title, subtitle, variant = 'modal', footer, onClose, children }: DialogProps) {
   const titleId = useId()
+  const clicSurFond = useRef(false)
 
   return (
     <dialog
@@ -45,9 +46,16 @@ export function Dialog({ title, subtitle, variant = 'modal', footer, onClose, ch
         event.preventDefault()
         onClose()
       }}
+      onPointerDown={(event) => {
+        // Un appui sur le fond (::backdrop) cible le <dialog> lui-même.
+        clicSurFond.current = event.target === event.currentTarget
+      }}
+      onPointerUp={(event) => {
+        clicSurFond.current &&= event.target === event.currentTarget
+      }}
       onClick={(event) => {
-        // Un clic sur le fond (::backdrop) cible le <dialog> lui-même.
-        if (event.target === event.currentTarget) {
+        // Appui ET relâchement sur le fond : sélectionner du texte en débordant de la fenêtre ne la ferme pas.
+        if (clicSurFond.current && event.target === event.currentTarget) {
           onClose()
         }
       }}
