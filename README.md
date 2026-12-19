@@ -10,7 +10,7 @@ Vitest, Testing Library et MSW · oxlint · Prettier
 
 ## Démarrage
 
-Prérequis : Node.js, et le back lancé avec sa base PostgreSQL (`symfony serve`).
+Prérequis : Node.js, et le back lancé avec sa base MySQL (`symfony serve`).
 
 ```bash
 npm install
