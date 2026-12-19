@@ -346,6 +346,16 @@ export function CommandeFormDialog({
             onChange={(e) => setDateEnvoi(e.target.value)}
             errors={erreurs.dateEnvoi}
           />
+          <Field
+            label="Numéro de suivi"
+            name="numeroSuivi"
+            maxLength={100}
+            autoComplete="off"
+            defaultValue={commande?.numeroSuivi ?? ''}
+            hint="Facultatif : à renseigner une fois le colis expédié."
+            errors={erreurs.numeroSuivi}
+            fullWidth
+          />
         </Groupe>
       </form>
     </Dialog>

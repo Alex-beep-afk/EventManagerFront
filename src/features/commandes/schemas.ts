@@ -69,6 +69,7 @@ export const CommandeSchema = z.object({
   description: nullable(z.string()),
   montant: nullable(montantSchema),
   dateEnvoi: nullable(dateSchema),
+  numeroSuivi: nullable(z.string()),
   deadline: nullable(dateSchema),
   createdAt: timestampSchema,
   updatedAt: timestampSchema,
@@ -96,6 +97,7 @@ export const CommandeInputSchema = z
     description: saisieOptionnelle(z.string().trim().max(10_000, '10 000 caractères maximum.')),
     montant: saisieOptionnelle(montantSaisiSchema),
     dateEnvoi: saisieOptionnelle(dateSchema),
+    numeroSuivi: saisieOptionnelle(z.string().trim().max(100, '100 caractères maximum.')),
     deadline: saisieOptionnelle(dateSchema),
   })
   .superRefine((commande, ctx) => {

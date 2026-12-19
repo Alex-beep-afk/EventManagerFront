@@ -85,6 +85,19 @@ describe('CommandeFormDialog', () => {
     await vi.waitFor(() => expect(onClose).toHaveBeenCalled())
     expect(requete.corps).toMatchObject({ canal: 'evenement', evenement: '/api/evenements/1', montant: null })
     expect(requete.corps).not.toHaveProperty('dateCommande')
+    expect(requete.corps).toHaveProperty('numeroSuivi', null)
+  })
+
+  it('envoie le numéro de suivi saisi, sans les espaces autour', async () => {
+    const requete = capturerCreation()
+    const { user, onClose } = rendre({ valeurs: { canal: 'evenement', evenement: '/api/evenements/1' } })
+
+    await remplirClient(user)
+    await user.type(screen.getByLabelText('Numéro de suivi'), ' 6A12345678901 ')
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+    await vi.waitFor(() => expect(onClose).toHaveBeenCalled())
+    expect(requete.corps).toHaveProperty('numeroSuivi', '6A12345678901')
   })
 
   it('refuse une deadline antérieure au début de l’événement', async () => {

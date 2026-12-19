@@ -139,6 +139,12 @@ export function CommandeCard({
         )}
         <dt>Adresse</dt>
         <dd className="whitespace-pre-line">{commande.adresse}</dd>
+        {commande.numeroSuivi !== null && (
+          <>
+            <dt>N° de suivi</dt>
+            <dd>{commande.numeroSuivi}</dd>
+          </>
+        )}
       </dl>
 
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">

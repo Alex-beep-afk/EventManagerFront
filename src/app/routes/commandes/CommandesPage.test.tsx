@@ -19,6 +19,7 @@ const commandes = [
     montant: '45.90',
     statut: 'envoyee',
     dateEnvoi: '2026-06-14',
+    numeroSuivi: '6A12345678901',
   }),
 ]
 
@@ -52,6 +53,7 @@ describe('CommandesPage', () => {
     expect(screen.getByRole('radio', { name: /Toutes/ }).closest('label')).toHaveTextContent('3')
     expect(screen.getByRole('radio', { name: /Faite/ }).closest('label')).toHaveTextContent('1')
     expect(screen.getByText(/En retard de 5 jours/)).toBeInTheDocument()
+    expect(screen.getByText('6A12345678901')).toBeInTheDocument()
     const carteAwa = screen.getByRole('button', { name: 'Awa' }).closest('article')!
     expect(await within(carteAwa).findByRole('link', { name: 'Festival Afro' })).toHaveAttribute(
       'href',
