@@ -67,15 +67,38 @@ function Puce({
   )
 }
 
-export function CommandeFilters({ filtres, compteurs, total, evenements, onChange, onReset }: CommandeFiltersProps) {
-  // Recherche non contrôlée (saisie fluide) : la clé la remet à zéro sur « Réinitialiser ».
-  // Les listes sont contrôlées : un clic sur l'événement d'une carte change le filtre depuis l'URL.
+export function CommandeFilters({ onReset, ...props }: CommandeFiltersProps) {
+  // Recherche non contrôlée (saisie fluide) : la clé la recrée vide sur « Réinitialiser » et annule une saisie
+  // en attente. Vide et non `filtres.clientNom` : l'URL n'est pas encore à jour à ce moment-là.
   const [resetKey, setResetKey] = useState(0)
+
+  return (
+    <FormulaireFiltres
+      key={resetKey}
+      {...props}
+      rechercheInitiale={resetKey === 0 ? (props.filtres.clientNom ?? '') : ''}
+      onReset={() => {
+        setResetKey((key) => key + 1)
+        onReset()
+      }}
+    />
+  )
+}
+
+// Les listes sont contrôlées : un clic sur l'événement d'une carte change le filtre depuis l'URL.
+function FormulaireFiltres({
+  filtres,
+  rechercheInitiale,
+  compteurs,
+  total,
+  evenements,
+  onChange,
+  onReset,
+}: CommandeFiltersProps & { rechercheInitiale: string }) {
   const onTexteChange = useDebouncedCallback(onChange, DELAI_SAISIE_MS)
 
   return (
     <form
-      key={resetKey}
       role="search"
       autoComplete="off"
       onSubmit={(event) => event.preventDefault()}
@@ -86,7 +109,7 @@ export function CommandeFilters({ filtres, compteurs, total, evenements, onChang
         type="search"
         maxLength={255}
         placeholder="Nom du client"
-        defaultValue={filtres.clientNom ?? ''}
+        defaultValue={rechercheInitiale}
         onChange={(e) => onTexteChange({ clientNom: valeur(e.target.value.trim()) })}
       />
       <SelectField
@@ -125,13 +148,7 @@ export function CommandeFilters({ filtres, compteurs, total, evenements, onChang
         ))}
       </SelectField>
       <div className="flex items-end">
-        <Button
-          variant="ghost"
-          onClick={() => {
-            setResetKey((key) => key + 1)
-            onReset()
-          }}
-        >
+        <Button variant="ghost" onClick={onReset}>
           Réinitialiser
         </Button>
       </div>

@@ -20,13 +20,28 @@ function valeur<T extends string>(brute: string): T | undefined {
 }
 
 export function EvenementFilters({ filtres, onChange, onReset }: EvenementFiltersProps) {
-  // Champs non contrôlés : la clé force leur remise à zéro sur « Réinitialiser ».
+  // Champs non contrôlés : la clé les recrée vides sur « Réinitialiser » et annule une saisie en attente.
+  // Vides et non `filtres` : l'URL n'est pas encore à jour au moment où ils sont recréés.
   const [resetKey, setResetKey] = useState(0)
+
+  return (
+    <FormulaireFiltres
+      key={resetKey}
+      filtres={resetKey === 0 ? filtres : {}}
+      onChange={onChange}
+      onReset={() => {
+        setResetKey((key) => key + 1)
+        onReset()
+      }}
+    />
+  )
+}
+
+function FormulaireFiltres({ filtres, onChange, onReset }: EvenementFiltersProps) {
   const onTexteChange = useDebouncedCallback(onChange, DELAI_SAISIE_MS)
 
   return (
     <form
-      key={resetKey}
       role="search"
       autoComplete="off"
       onSubmit={(event) => event.preventDefault()}
@@ -89,13 +104,7 @@ export function EvenementFilters({ filtres, onChange, onReset }: EvenementFilter
         ))}
       </SelectField>
       <div className="flex items-end">
-        <Button
-          variant="ghost"
-          onClick={() => {
-            setResetKey((key) => key + 1)
-            onReset()
-          }}
-        >
+        <Button variant="ghost" onClick={onReset}>
           Réinitialiser
         </Button>
       </div>

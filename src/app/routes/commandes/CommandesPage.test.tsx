@@ -71,6 +71,21 @@ describe('CommandesPage', () => {
     expect(requetes.every((p) => !p.has('statut'))).toBe(true)
   })
 
+  it('« Réinitialiser » vide la recherche, les listes et l’URL', async () => {
+    servir()
+    const { user, router } = renderWithProviders(<CommandesPage />, {
+      route: '/commandes?client=Awa&canal=evenement',
+      path: '/commandes',
+    })
+    expect(screen.getByLabelText('Destinataire')).toHaveValue('Awa')
+
+    await user.click(screen.getByRole('button', { name: 'Réinitialiser' }))
+
+    await vi.waitFor(() => expect(router.state.location.search).toBe(''))
+    expect(screen.getByLabelText('Destinataire')).toHaveValue('')
+    expect(screen.getByLabelText('Canal')).toHaveValue('')
+  })
+
   it('passe une commande au statut suivant en un clic', async () => {
     servir()
     let corps: unknown

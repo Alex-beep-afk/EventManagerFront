@@ -77,9 +77,11 @@ interface EvenementFormDialogProps {
   /** `null` = création. */
   evenement: Evenement | null
   onClose: () => void
+  /** Après un enregistrement réussi, en plus de `onClose`. */
+  onSaved?: () => void
 }
 
-export function EvenementFormDialog({ evenement, onClose }: EvenementFormDialogProps) {
+export function EvenementFormDialog({ evenement, onClose, onSaved }: EvenementFormDialogProps) {
   const formId = useId()
   const creation = useCreateEvenement()
   const modification = useUpdateEvenement()
@@ -131,6 +133,7 @@ export function EvenementFormDialog({ evenement, onClose }: EvenementFormDialogP
       onSuccess: () => {
         toast(evenement === null ? 'Événement créé.' : 'Événement mis à jour.')
         onClose()
+        onSaved?.()
       },
       onError: (error: Error) => {
         if (error instanceof ApiError && Object.keys(error.fieldErrors).length > 0) {

@@ -1,11 +1,12 @@
 import { screen, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { unEvenementApi, uneCollection } from '../../../test/fixtures.ts'
 import { apiUrl } from '../../../test/handlers.ts'
 import { renderWithProviders } from '../../../test/renderWithProviders.tsx'
 import { server } from '../../../test/server.ts'
 import { sansInsecables } from '../../../test/texte.ts'
+import { EvenementDetailPage } from './EvenementDetailPage.tsx'
 import { EvenementsPage } from './EvenementsPage.tsx'
 
 const termine = unEvenementApi({ id: 1, titre: 'Festival Afro' })
@@ -73,6 +74,71 @@ describe('EvenementsPage', () => {
 
     expect(await screen.findByText('Aucun événement terminé pour ces filtres.')).toBeInTheDocument()
     expect(statuts).toEqual(['prevu'])
+  })
+
+  it('« Réinitialiser » vide les champs et l’URL, sans réappliquer une saisie en attente', async () => {
+    server.use(http.get(apiUrl('/api/evenements'), () => HttpResponse.json(uneCollection([termine]))))
+    const { user, router } = renderWithProviders(<EvenementsPage />, {
+      route: '/evenements?titre=Festival&statut=termine&apres=2026-01-01&tri=dateDebut:asc',
+      path: '/evenements',
+    })
+    expect(screen.getByLabelText('Titre')).toHaveValue('Festival')
+    expect(screen.getByLabelText('Statut')).toHaveValue('termine')
+    expect(screen.getByLabelText('Début après le')).toHaveValue('2026-01-01')
+    expect(screen.getByLabelText('Trier par')).toHaveValue('dateDebut:asc')
+
+    await user.type(screen.getByLabelText('Ville'), 'Lyon')
+    await user.click(screen.getByRole('button', { name: 'Réinitialiser' }))
+    // Au-delà du délai de saisie (300 ms).
+    await new Promise((resolve) => setTimeout(resolve, 400))
+
+    expect(router.state.location.search).toBe('')
+    expect(screen.getByLabelText('Titre')).toHaveValue('')
+    expect(screen.getByLabelText('Ville')).toHaveValue('')
+    expect(screen.getByLabelText('Statut')).toHaveValue('')
+    expect(screen.getByLabelText('Début après le')).toHaveValue('')
+    expect(screen.getByLabelText('Trier par')).toHaveValue('dateDebut:desc')
+  })
+
+  describe('modification depuis le tiroir', () => {
+    async function ouvrirFormulaire() {
+      server.use(
+        http.get(apiUrl('/api/evenements'), () => HttpResponse.json(uneCollection([termine]))),
+        http.get(apiUrl('/api/evenements/1'), () => HttpResponse.json(termine)),
+        http.patch(apiUrl('/api/evenements/1'), () => HttpResponse.json(termine)),
+      )
+      const rendu = renderWithProviders(<></>, {
+        route: '/evenements/1?ville=Lyon',
+        routes: [
+          {
+            path: '/evenements',
+            element: <EvenementsPage />,
+            children: [{ path: ':id', element: <EvenementDetailPage /> }],
+          },
+        ],
+      })
+      await rendu.user.click(await screen.findByRole('button', { name: 'Modifier' }))
+      return rendu
+    }
+
+    it('ferme aussi le tiroir après l’enregistrement, en gardant les filtres', async () => {
+      const { user, router } = await ouvrirFormulaire()
+
+      await user.click(screen.getByRole('button', { name: 'Enregistrer' }))
+
+      await vi.waitFor(() => expect(router.state.location.pathname).toBe('/evenements'))
+      expect(router.state.location.search).toBe('?ville=Lyon')
+      await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    })
+
+    it('garde le tiroir ouvert si la modification est annulée', async () => {
+      const { user, router } = await ouvrirFormulaire()
+
+      await user.click(screen.getByRole('button', { name: 'Annuler' }))
+
+      expect(router.state.location.pathname).toBe('/evenements/1')
+      expect(screen.getByRole('button', { name: 'Modifier' })).toBeInTheDocument()
+    })
   })
 })
 

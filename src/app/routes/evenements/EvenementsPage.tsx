@@ -167,7 +167,16 @@ export function EvenementsPage() {
       <Outlet context={outletContext} />
 
       {edition !== null && (
-        <EvenementFormDialog evenement={edition === 'nouveau' ? null : edition} onClose={() => setEdition(null)} />
+        <EvenementFormDialog
+          evenement={edition === 'nouveau' ? null : edition}
+          onClose={() => setEdition(null)}
+          onSaved={() => {
+            // Modification lancée depuis le tiroir : il se ferme avec le formulaire.
+            if (edition !== 'nouveau' && location.pathname === `/evenements/${edition.id}`) {
+              fermerDetail()
+            }
+          }}
+        />
       )}
 
       {aSupprimer !== null && (
